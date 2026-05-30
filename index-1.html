@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis Finanzas · Wilma</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e13;
+    --surface: #1a1824;
+    --card: #221f30;
+    --border: #2e2a40;
+    --accent: #c084fc;
+    --accent2: #818cf8;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --text: #f1f0f5;
+    --muted: #8b88a0;
+    --radius: 16px;
+    --transition: 0.2s ease;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1a1024 0%, #1a1824 60%, #0f1524 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .month-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+
+  .month-selector button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    transition: color var(--transition);
+  }
+
+  .month-selector button:hover { color: var(--accent); }
+
+  #mesActual {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 140px;
+    text-align: center;
+  }
+
+  /* ── RESUMEN CARDS ── */
+  .resumen {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 20px 16px 0;
+  }
+
+  .res-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .res-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .res-card.ingresos::before { background: var(--green); }
+  .res-card.gastos::before   { background: var(--red); }
+  .res-card.deudas::before   { background: var(--yellow); }
+  .res-card.ahorros::before  { background: var(--blue); }
+
+  .res-icon { font-size: 20px; margin-bottom: 6px; }
+  .res-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .res-amount { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; }
+  .res-card.ingresos .res-amount { color: var(--green); }
+  .res-card.gastos   .res-amount { color: var(--red); }
+  .res-card.deudas   .res-amount { color: var(--yellow); }
+  .res-card.ahorros  .res-amount { color: var(--blue); }
+
+  /* Balance grande */
+  .balance-banner {
+    margin: 14px 16px 0;
+    background: linear-gradient(135deg, #2a1f3d, #1f2a3d);
+    border: 1px solid #3d3060;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .balance-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .balance-amount { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; }
+  .balance-amount.pos { color: var(--green); }
+  .balance-amount.neg { color: var(--red); }
+  .balance-emoji { font-size: 36px; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 16px 0;
+    border-bottom: 1px solid var(--border);
+    margin: 0 0 0 0;
+  }
+
+  .tab {
+    flex: 1;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 4px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .tab span.tab-icon { font-size: 16px; }
+
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* ── SECTION ── */
+  .section {
+    display: none;
+    padding: 16px;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── FORM AGREGAR ── */
+  .add-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .add-form h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--muted);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .form-row.full { grid-template-columns: 1fr; }
+
+  input, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  select option { background: var(--surface); }
+
+  .btn-add {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: opacity var(--transition);
+  }
+
+  .btn-add:hover { opacity: 0.85; }
+
+  /* ── LISTA ITEMS ── */
+  .items-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    animation: fadeUp 0.15s ease;
+  }
+
+  .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+
+  .item-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .item-info { min-width: 0; }
+  .item-nombre { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-cat { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .item-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+  .item-amount { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; }
+
+  .btn-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    transition: color var(--transition);
+  }
+
+  .btn-del:hover { color: var(--red); }
+
+  /* Colores por tipo */
+  .dot-ingreso  { background: var(--green); }
+  .dot-gasto    { background: var(--red); }
+  .dot-deuda    { background: var(--yellow); }
+  .dot-ahorro   { background: var(--blue); }
+  .amount-ingreso { color: var(--green); }
+  .amount-gasto   { color: var(--red); }
+  .amount-deuda   { color: var(--yellow); }
+  .amount-ahorro  { color: var(--blue); }
+
+  /* Badge cuotas */
+  .badge-cuota {
+    background: #2a2518;
+    border: 1px solid #4a3e20;
+    color: var(--yellow);
+    border-radius: 6px;
+    font-size: 10px;
+    padding: 2px 6px;
+    font-weight: 600;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--muted);
+  }
+
+  .empty-state .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+
+  /* ── SECCIÓN RESUMEN COMPLETO ── */
+  .resumen-section { display: flex; flex-direction: column; gap: 16px; }
+
+  .resumen-grupo {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .grupo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .grupo-header span { font-size: 13px; font-weight: 600; }
+  .grupo-total { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; }
+
+  .grupo-items { padding: 8px 0; }
+
+  .grupo-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .grupo-row:hover { background: rgba(255,255,255,0.03); }
+  .grupo-row-name { color: var(--muted); }
+  .grupo-row-amount { font-weight: 500; }
+
+  /* Progress bar ahorro */
+  .ahorro-progress {
+    padding: 0 16px 12px;
+  }
+
+  .progress-bar {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── HISTORIAL ── */
+  .hist-mes {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .hist-mes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    cursor: pointer;
+  }
+
+  .hist-mes-title { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; }
+  .hist-mes-balance { font-size: 14px; font-weight: 600; }
+
+  .hist-mes-body { padding: 0 16px 12px; display: none; }
+  .hist-mes-body.open { display: block; }
+
+  .hist-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 4px 0;
+    color: var(--muted);
+  }
+
+  /* Responsive */
+  @media(min-width: 480px) {
+    .resumen { grid-template-columns: repeat(4,1fr); }
+    header { padding: 20px 32px 16px; }
+    .tabs, .section { padding-left: 24px; padding-right: 24px; }
+    .balance-banner { margin-left: 24px; margin-right: 24px; }
+    .resumen { padding-left: 24px; padding-right: 24px; }
+  }
+
+  @media(min-width: 768px) {
+    .form-row { grid-template-columns: repeat(3,1fr); }
+    .section { max-width: 720px; margin: 0 auto; }
+    .balance-banner { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .resumen { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .tabs { max-width: 720px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-title">Mis Finanzas</span>
+    <span class="logo-sub">· Wilma</span>
+  </div>
+  <div class="month-selector">
+    <button onclick="cambiarMes(-1)">‹</button>
+    <div id="mesActual">—</div>
+    <button onclick="cambiarMes(1)">›</button>
+  </div>
+</header>
+
+<!-- Resumen 4 cards -->
+<div class="resumen">
+  <div class="res-card ingresos">
+    <div class="res-icon">💚</div>
+    <div class="res-label">Ingresos</div>
+    <div class="res-amount" id="res-ing">$0</div>
+  </div>
+  <div class="res-card gastos">
+    <div class="res-icon">🔴</div>
+    <div class="res-label">Gastos</div>
+    <div class="res-amount" id="res-gas">$0</div>
+  </div>
+  <div class="res-card deudas">
+    <div class="res-icon">🟡</div>
+    <div class="res-label">Deudas</div>
+    <div class="res-amount" id="res-deu">$0</div>
+  </div>
+  <div class="res-card ahorros">
+    <div class="res-icon">🔵</div>
+    <div class="res-label">Ahorros</div>
+    <div class="res-amount" id="res-aho">$0</div>
+  </div>
+</div>
+
+<!-- Balance -->
+<div class="balance-banner">
+  <div>
+    <div class="balance-label">Balance del mes</div>
+    <div class="balance-amount" id="balance-amount">$0</div>
+  </div>
+  <div class="balance-emoji" id="balance-emoji">💜</div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('ingresos', this)">
+    <span class="tab-icon">💚</span>Ingresos
+  </button>
+  <button class="tab" onclick="showTab('gastos', this)">
+    <span class="tab-icon">🔴</span>Gastos
+  </button>
+  <button class="tab" onclick="showTab('deudas', this)">
+    <span class="tab-icon">🟡</span>Deudas
+  </button>
+  <button class="tab" onclick="showTab('ahorros', this)">
+    <span class="tab-icon">🔵</span>Ahorros
+  </button>
+  <button class="tab" onclick="showTab('resumen', this)">
+    <span class="tab-icon">📊</span>Resumen
+  </button>
+</div>
+
+<!-- INGRESOS -->
+<div class="section active" id="tab-ingresos">
+  <div class="add-form">
+    <h3>+ Agregar ingreso</h3>
+    <div class="form-row">
+      <input type="text" id="ing-nombre" placeholder="Descripción (ej: Sueldo)">
+      <input type="number" id="ing-monto" placeholder="Monto $" min="0">
+    </div>
+    <div class="form-row">
+      <select id="ing-cat">
+        <option value="Sueldo">Sueldo</option>
+        <option value="Honorarios">Honorarios</option>
+        <option value="Arriendo">Arriendo recibido</option>
+        <option value="Bonificación">Bonificación</option>
+        <option value="Transferencia">Transferencia</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="agregar('ingresos')">Agregar Ingreso</button>
+  </div>
+  <div class="items-list" id="list-ingresos"></div>
+</div>
+
+<!-- GASTOS -->
+<div class="section" id="tab-gastos">
+  <div class="add-form">
+    <h3>+ Agregar gasto</h3>
+    <div class="form-row">
+      <input type="text" id="gas-nombre" placeholder="Descripción (ej: Supermercado)">
+      <input type="number" id="gas-monto" placeholder="Monto $" min="0">
+    </div>
+    <div class="form-row">
+      <select id="gas-cat">
+        <option value="Alimentación">Alimentación</option>
+        <option value="Vivienda">Vivienda / Arriendo</option>
+        <option value="Servicios">Servicios básicos</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Salud">Salud</option>
+        <option value="Educación">Educación</option>
+        <option value="Vestuario">Vestuario</option>
+        <option value="Entretenimiento">Entretenimiento</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="agregar('gastos')">Agregar Gasto</button>
+  </div>
+  <div class="items-list" id="list-gastos"></div>
+</div>
+
+<!-- DEUDAS -->
+<div class="section" id="tab-deudas">
+  <div class="add-form">
+    <h3>+ Agregar deuda / cuota</h3>
+    <div class="form-row">
+      <input type="text" id="deu-nombre" placeholder="Descripción (ej: Crédito BCI)">
+      <input type="number" id="deu-monto" placeholder="Cuota del mes $" min="0">
+    </div>
+    <div class="form-row">
+      <select id="deu-cat">
+        <option value="Crédito bancario">Crédito bancario</option>
+        <option value="Tarjeta">Tarjeta de crédito</option>
+        <option value="Préstamo">Préstamo personal</option>
+        <option value="Dividendo">Dividendo</option>
+        <option value="ANEF / Caja">ANEF / Caja</option>
+        <option value="Otro">Otro</option>
+      </select>
+      <input type="number" id="deu-cuotas" placeholder="Cuotas restantes" min="0">
+    </div>
+    <button class="btn-add" onclick="agregar('deudas')">Agregar Deuda</button>
+  </div>
+  <div class="items-list" id="list-deudas"></div>
+</div>
+
+<!-- AHORROS -->
+<div class="section" id="tab-ahorros">
+  <div class="add-form">
+    <h3>+ Agregar ahorro / meta</h3>
+    <div class="form-row">
+      <input type="text" id="aho-nombre" placeholder="Meta (ej: Vacaciones)">
+      <input type="number" id="aho-monto" placeholder="Aporte del mes $" min="0">
+    </div>
+    <div class="form-row">
+      <input type="number" id="aho-meta" placeholder="Meta total $ (opcional)" min="0">
+      <input type="number" id="aho-acum" placeholder="Acumulado anterior $" min="0">
+    </div>
+    <button class="btn-add" onclick="agregar('ahorros')">Agregar Ahorro</button>
+  </div>
+  <div class="items-list" id="list-ahorros"></div>
+</div>
+
+<!-- RESUMEN -->
+<div class="section" id="tab-resumen">
+  <div class="resumen-section" id="resumen-content"></div>
+</div>
+
+<script>
+// ── ESTADO ──────────────────────────────────────────────
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+               'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let ahora = new Date();
+let mesIdx = ahora.getMonth();
+let anio   = ahora.getFullYear();
+
+// data[anio][mes] = { ingresos:[], gastos:[], deudas:[], ahorros:[] }
+let data = cargarData();
+
+function clavesMes() { return `${anio}-${mesIdx}`; }
+
+function getMes() {
+  if (!data[anio]) data[anio] = {};
+  if (!data[anio][mesIdx]) data[anio][mesIdx] = { ingresos:[], gastos:[], deudas:[], ahorros:[] };
+  return data[anio][mesIdx];
+}
+
+function cargarData() {
+  try { return JSON.parse(localStorage.getItem('wilma_finanzas') || '{}'); }
+  catch { return {}; }
+}
+
+function guardarData() {
+  localStorage.setItem('wilma_finanzas', JSON.stringify(data));
+}
+
+// ── NAVEGACIÓN MES ───────────────────────────────────────
+function cambiarMes(dir) {
+  mesIdx += dir;
+  if (mesIdx > 11) { mesIdx = 0; anio++; }
+  if (mesIdx < 0)  { mesIdx = 11; anio--; }
+  render();
+}
+
+function actualizarHeaderMes() {
+  document.getElementById('mesActual').textContent = `${MESES[mesIdx]} ${anio}`;
+}
+
+// ── TABS ─────────────────────────────────────────────────
+function showTab(nombre, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + nombre).classList.add('active');
+  btn.classList.add('active');
+  if (nombre === 'resumen') renderResumen();
+}
+
+// ── AGREGAR ──────────────────────────────────────────────
+function agregar(tipo) {
+  const mes = getMes();
+  let item = { id: Date.now() };
+
+  if (tipo === 'ingresos') {
+    const nombre = document.getElementById('ing-nombre').value.trim();
+    const monto  = parseFloat(document.getElementById('ing-monto').value) || 0;
+    const cat    = document.getElementById('ing-cat').value;
+    if (!nombre || !monto) { alert('Completa nombre y monto'); return; }
+    item = { ...item, nombre, monto, cat };
+    document.getElementById('ing-nombre').value = '';
+    document.getElementById('ing-monto').value  = '';
+  }
+  else if (tipo === 'gastos') {
+    const nombre = document.getElementById('gas-nombre').value.trim();
+    const monto  = parseFloat(document.getElementById('gas-monto').value) || 0;
+    const cat    = document.getElementById('gas-cat').value;
+    if (!nombre || !monto) { alert('Completa nombre y monto'); return; }
+    item = { ...item, nombre, monto, cat };
+    document.getElementById('gas-nombre').value = '';
+    document.getElementById('gas-monto').value  = '';
+  }
+  else if (tipo === 'deudas') {
+    const nombre = document.getElementById('deu-nombre').value.trim();
+    const monto  = parseFloat(document.getElementById('deu-monto').value) || 0;
+    const cat    = document.getElementById('deu-cat').value;
+    const cuotas = parseInt(document.getElementById('deu-cuotas').value) || 0;
+    if (!nombre || !monto) { alert('Completa nombre y monto'); return; }
+    item = { ...item, nombre, monto, cat, cuotas };
+    document.getElementById('deu-nombre').value  = '';
+    document.getElementById('deu-monto').value   = '';
+    document.getElementById('deu-cuotas').value  = '';
+  }
+  else if (tipo === 'ahorros') {
+    const nombre = document.getElementById('aho-nombre').value.trim();
+    const monto  = parseFloat(document.getElementById('aho-monto').value) || 0;
+    const meta   = parseFloat(document.getElementById('aho-meta').value) || 0;
+    const acum   = parseFloat(document.getElementById('aho-acum').value) || 0;
+    if (!nombre || !monto) { alert('Completa nombre y monto'); return; }
+    item = { ...item, nombre, monto, meta, acum };
+    document.getElementById('aho-nombre').value = '';
+    document.getElementById('aho-monto').value  = '';
+    document.getElementById('aho-meta').value   = '';
+    document.getElementById('aho-acum').value   = '';
+  }
+
+  mes[tipo].push(item);
+  guardarData();
+  render();
+}
+
+function eliminar(tipo, id) {
+  const mes = getMes();
+  mes[tipo] = mes[tipo].filter(i => i.id !== id);
+  guardarData();
+  render();
+}
+
+// ── FORMAT ───────────────────────────────────────────────
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('es-CL');
+}
+
+// ── RENDER PRINCIPAL ─────────────────────────────────────
+function render() {
+  actualizarHeaderMes();
+  const mes = getMes();
+
+  const totalIng = mes.ingresos.reduce((s,i) => s+i.monto, 0);
+  const totalGas = mes.gastos.reduce((s,i) => s+i.monto, 0);
+  const totalDeu = mes.deudas.reduce((s,i) => s+i.monto, 0);
+  const totalAho = mes.ahorros.reduce((s,i) => s+i.monto, 0);
+  const balance  = totalIng - totalGas - totalDeu - totalAho;
+
+  document.getElementById('res-ing').textContent = fmt(totalIng);
+  document.getElementById('res-gas').textContent = fmt(totalGas);
+  document.getElementById('res-deu').textContent = fmt(totalDeu);
+  document.getElementById('res-aho').textContent = fmt(totalAho);
+
+  const balEl  = document.getElementById('balance-amount');
+  const emoEl  = document.getElementById('balance-emoji');
+  balEl.textContent = fmt(Math.abs(balance));
+  if (balance >= 0) {
+    balEl.className = 'balance-amount pos';
+    balEl.textContent = fmt(balance);
+    emoEl.textContent = balance > 100000 ? '🎉' : '💚';
+  } else {
+    balEl.className = 'balance-amount neg';
+    balEl.textContent = '−' + fmt(Math.abs(balance));
+    emoEl.textContent = '⚠️';
+  }
+
+  renderLista('ingresos', mes.ingresos);
+  renderLista('gastos',   mes.gastos);
+  renderLista('deudas',   mes.deudas);
+  renderLista('ahorros',  mes.ahorros);
+}
+
+function renderLista(tipo, items) {
+  const container = document.getElementById('list-' + tipo);
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">${tipo==='ingresos'?'💰':tipo==='gastos'?'🛒':tipo==='deudas'?'📋':'🎯'}</div>
+      <p>Sin registros este mes</p>
+    </div>`;
+    return;
+  }
+
+  const dotClass    = `dot-${tipo.slice(0,-1)}`;   // dot-ingreso, dot-gasto…
+  const amountClass = `amount-${tipo.slice(0,-1)}`;
+
+  container.innerHTML = items.map(item => {
+    const cuotaBadge = (tipo==='deudas' && item.cuotas)
+      ? `<span class="badge-cuota">${item.cuotas} cuotas</span>` : '';
+    return `<div class="item-card">
+      <div class="item-left">
+        <div class="item-dot ${dotClass}"></div>
+        <div class="item-info">
+          <div class="item-nombre">${item.nombre}</div>
+          <div class="item-cat">${item.cat || ''} ${cuotaBadge}</div>
+        </div>
+      </div>
+      <div class="item-right">
+        <div class="item-amount ${amountClass}">${fmt(item.monto)}</div>
+        <button class="btn-del" onclick="eliminar('${tipo}', ${item.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER RESUMEN ────────────────────────────────────────
+function renderResumen() {
+  const mes = getMes();
+  const container = document.getElementById('resumen-content');
+  let html = '';
+
+  // Ingresos
+  const tIng = mes.ingresos.reduce((s,i) => s+i.monto, 0);
+  html += grupoHTML('💚 Ingresos', mes.ingresos, tIng, 'var(--green)', false, false);
+
+  // Gastos
+  const tGas = mes.gastos.reduce((s,i) => s+i.monto, 0);
+  html += grupoHTML('🔴 Gastos', mes.gastos, tGas, 'var(--red)', false, false);
+
+  // Deudas
+  const tDeu = mes.deudas.reduce((s,i) => s+i.monto, 0);
+  html += grupoHTML('🟡 Deudas / Cuotas', mes.deudas, tDeu, 'var(--yellow)', true, false);
+
+  // Ahorros
+  const tAho = mes.ahorros.reduce((s,i) => s+i.monto, 0);
+  html += grupoAhorrosHTML(mes.ahorros, tAho);
+
+  // Balance final
+  const balance = tIng - tGas - tDeu - tAho;
+  const balColor = balance >= 0 ? 'var(--green)' : 'var(--red)';
+  html += `<div class="resumen-grupo">
+    <div class="grupo-header">
+      <span>⚖️ Balance Final</span>
+      <span class="grupo-total" style="color:${balColor}">${balance>=0?'':'−'}${fmt(Math.abs(balance))}</span>
+    </div>
+    <div class="grupo-items">
+      <div class="grupo-row"><span class="grupo-row-name">Ingresos</span><span style="color:var(--green)">${fmt(tIng)}</span></div>
+      <div class="grupo-row"><span class="grupo-row-name">Gastos</span><span style="color:var(--red)">−${fmt(tGas)}</span></div>
+      <div class="grupo-row"><span class="grupo-row-name">Deudas/Cuotas</span><span style="color:var(--yellow)">−${fmt(tDeu)}</span></div>
+      <div class="grupo-row"><span class="grupo-row-name">Ahorros</span><span style="color:var(--blue)">−${fmt(tAho)}</span></div>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function grupoHTML(titulo, items, total, color, showCuotas) {
+  const filas = items.map(i => {
+    const extra = showCuotas && i.cuotas ? ` (${i.cuotas} cuotas rest.)` : '';
+    return `<div class="grupo-row">
+      <span class="grupo-row-name">${i.nombre}${extra}</span>
+      <span class="grupo-row-amount">${fmt(i.monto)}</span>
+    </div>`;
+  }).join('') || `<div class="grupo-row"><span class="grupo-row-name" style="color:var(--muted);font-style:italic">Sin registros</span></div>`;
+
+  return `<div class="resumen-grupo">
+    <div class="grupo-header">
+      <span>${titulo}</span>
+      <span class="grupo-total" style="color:${color}">${fmt(total)}</span>
+    </div>
+    <div class="grupo-items">${filas}</div>
+  </div>`;
+}
+
+function grupoAhorrosHTML(items, total) {
+  const filas = items.map(i => {
+    const acumTotal = i.acum + i.monto;
+    const pct = i.meta > 0 ? Math.min(100, Math.round(acumTotal/i.meta*100)) : 0;
+    const progressHtml = i.meta > 0 ? `
+      <div class="ahorro-progress">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label">${fmt(acumTotal)} de ${fmt(i.meta)} · ${pct}%</div>
+      </div>` : '';
+    return `<div class="grupo-row">${i.nombre}</div>${progressHtml}`;
+  }).join('') || `<div class="grupo-row"><span class="grupo-row-name" style="color:var(--muted);font-style:italic">Sin registros</span></div>`;
+
+  return `<div class="resumen-grupo">
+    <div class="grupo-header">
+      <span>🔵 Ahorros / Metas</span>
+      <span class="grupo-total" style="color:var(--blue)">${fmt(total)}</span>
+    </div>
+    <div class="grupo-items">${filas}</div>
+  </div>`;
+}
+
+// ── INIT ─────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
